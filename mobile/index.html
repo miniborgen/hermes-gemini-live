@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#050403">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mini Live">
+  <title>Mini Live</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./icons/mini-live-planet-v74-192.png">
+  <link rel="apple-touch-icon" href="./icons/mini-live-planet-v74-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="app" data-session="boot" data-voice="listening" data-muted="false">
+    <header class="topbar"></header>
+
+    <section id="settings-drawer" class="settings-drawer" aria-label="Conversation options" hidden>
+      <div class="drawer-controls">
+
+        <label class="top-toggle drawer-control-tile" for="barge-in"><input id="barge-in" type="checkbox" switch aria-label="Barge in"><span class="drawer-switch-icon" aria-hidden="true"></span><span id="barge-state" class="drawer-control-label">Stable</span></label>
+        <label class="top-toggle drawer-control-tile" for="sound-cues"><input id="sound-cues" type="checkbox" switch aria-label="Sound"><span class="drawer-switch-icon" aria-hidden="true"></span><span id="sound-state" class="drawer-control-label">Muted</span></label>
+        <label class="voice-picker drawer-control-tile" for="voice-select"><span class="voice-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="drawer-control-label">Voice</span><select id="voice-select" aria-label="Voice"><option>Aoede</option><option>Kore</option><option>Puck</option><option>Charon</option><option>Fenrir</option></select></label>
+        <label class="top-toggle drawer-control-tile" for="notifications"><input id="notifications" type="checkbox" switch aria-label="Notifications"><span class="drawer-switch-icon" aria-hidden="true"></span><span id="notifications-state" class="drawer-control-label">Notify off</span></label>
+        <label class="top-toggle drawer-control-tile" for="personality-conditioning"><input id="personality-conditioning" type="checkbox" switch aria-label="Lane personality"><span class="drawer-switch-icon" aria-hidden="true"></span><span id="personality-state" class="drawer-control-label">Character on</span></label>
+        <button id="interface-cycle" class="interface-cycle drawer-control-tile" type="button" aria-label="Switch interface"><span class="interface-cycle-icon" aria-hidden="true">◉</span><span id="interface-cycle-label" class="drawer-control-label">Phone call</span></button>
+      </div>
+      <select id="interface-style" class="sr-only" aria-label="Interface style"><option value="orb">Orb</option><option value="phone">Phone call</option></select>
+      <label class="lane-picker drawer-lane-picker" for="lane-select">
+        <span>Swim lane</span>
+        <select id="lane-select" disabled>
+          <option value="">One-off chat</option>
+        </select>
+      </label>
+      <span id="notification-diagnostics" class="notification-diagnostics">Permission: unknown · Installed: unknown</span>
+      <button id="test-notification" class="diagnostic-button" type="button">Send test notification</button>
+      <span class="app-version" aria-label="Mini Live version 121">v121</span>
+      <button id="drawer-dismiss" class="drawer-dismiss" type="button" aria-label="Close conversation options"><span></span></button>
+    </section>
+
+    <section class="stage">
+      <button id="drawer-toggle" class="call-meta" type="button" aria-label="Conversation options" aria-expanded="false" aria-controls="settings-drawer">
+        <span id="top-elapsed" class="top-elapsed">0:00</span>
+        <span id="top-lane" class="top-lane">One-off chat</span>
+      </button>
+      <div id="top-working-status" class="top-working-status" hidden><span class="top-working-spinner" aria-hidden="true"></span><span id="top-working-text"></span></div>
+      <button id="orb" class="orb" type="button" aria-label="Start voice call">
+        <canvas id="presence-canvas" class="presence-canvas ember-organism" aria-hidden="true"></canvas>
+        <span class="orb-energy-halo orb-energy-halo-outer" aria-hidden="true"></span>
+        <span class="orb-energy-halo orb-energy-halo-inner" aria-hidden="true"></span>
+        <span class="orb-surface-veil" aria-hidden="true"></span>
+        <span id="task-rings" class="task-rings" aria-hidden="true"></span>
+      </button>
+      <section id="phone-call-surface" class="phone-call-surface" aria-label="Mini Live phone call" hidden>
+        <div class="phone-call-poster" aria-hidden="true"></div>
+        <div class="phone-call-top-actions">
+          <button id="phone-lane-lockup" class="phone-lane-lockup" type="button" aria-label="Choose swim lane"><span id="phone-lane-avatar" class="phone-lane-avatar" aria-hidden="true">M</span><span class="phone-lane-copy"><span id="phone-lane-timer">0:00</span><strong id="phone-lane-label">One-off chat</strong></span></button>
+        </div>
+        <div id="phone-call-controls" class="phone-call-actions">
+          <button id="phone-audio" class="phone-call-action phone-call-glass" type="button" aria-pressed="false"><svg class="phone-call-symbol" viewBox="0 0 24 24"><path d="M5 10v4h4l5 4V6l-5 4H5Z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg><b>Audio</b></button>
+          <button id="phone-facetime" class="phone-call-action phone-call-glass" type="button" disabled><svg class="phone-call-symbol" viewBox="0 0 24 24"><rect x="3.5" y="6" width="12" height="12" rx="2"/><path d="m15.5 10 5-3v10l-5-3"/></svg><b>FaceTime</b></button>
+          <button id="phone-mute" class="phone-call-action phone-call-glass" type="button" aria-pressed="false"><svg class="phone-call-symbol" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/><path class="phone-mute-slash" d="M4 4l16 16"/></svg><b>Mute</b></button>
+          <button id="phone-more" class="phone-call-action phone-call-glass" type="button"><svg class="phone-call-symbol phone-more-symbol" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg><b>More</b></button>
+          <button id="phone-end" class="phone-call-action phone-call-end" type="button"><svg class="phone-call-symbol" viewBox="0 0 24 24"><path d="M4 15.5c4.8-4.7 11.2-4.7 16 0l-3 3-3.3-2.1a4.8 4.8 0 0 0-3.4 0L7 18.5l-3-3Z"/></svg><b>End</b></button>
+          <button id="phone-captions" class="phone-call-action phone-call-glass" type="button" aria-pressed="false"><span class="phone-cc-symbol" aria-hidden="true">CC</span><b>Captions</b></button>
+        </div>
+        <p id="phone-call-meta" class="phone-call-meta"><span id="phone-call-meta-status">Ready</span></p>
+      </section>
+      <div id="highlight-stack" class="highlight-stack" role="button" tabindex="0" aria-label="Start voice call" hidden></div>
+      <span id="highlight-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+      <div id="word-stream" class="word-stream" aria-hidden="true" hidden></div>
+      <span id="stream-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+
+      <div class="session-status">
+        <span id="elapsed" class="elapsed sr-only">0:00</span>
+        <span id="current-lane" class="current-lane sr-only">One-off chat</span>
+      </div>
+      <div id="task-cards" class="task-cards" role="list" aria-label="Delegated tasks" hidden></div>
+      <button id="task-more" class="task-more" type="button" hidden></button>
+      <div id="queued-announcement" class="queued-announcement" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section id="approval-sheet" class="approval-sheet" aria-labelledby="approval-title" hidden>
+      <div class="sheet-handle"></div>
+      <div class="approval-kicker"><span></span><span id="approval-count">Approval needed</span></div>
+      <h2 id="approval-title">Mini needs your approval</h2>
+      <p id="approval-question"></p>
+      <div class="approval-actions">
+        <button id="deny-approval" class="button button-secondary" type="button">Deny</button>
+        <button id="approve-approval" class="button button-primary" type="button">Approve once</button>
+      </div>
+    </section>
+
+    <div id="live-caption" class="live-caption" aria-live="polite" aria-atomic="false" hidden></div>
+    <div class="bottom-stack">
+      <div id="status-surface" class="status-surface">
+        <h1 id="status-label" aria-live="polite" aria-atomic="true">Preparing</h1>
+        <p id="status-detail">Checking the private voice relay…</p>
+      </div>
+      <section id="start-panel" class="start-panel">
+        <button id="start-call" class="button button-primary button-large" type="button" disabled>Start voice</button>
+      </section>
+
+      <nav id="call-controls" class="call-controls" aria-label="Call controls" hidden>
+        <button id="mute-call" class="round-control" type="button" aria-pressed="false">
+          <span class="control-icon mute-icon" aria-hidden="true">◉</span><span>Mic mute</span>
+        </button>
+        <button id="speaker-mute-call" class="round-control" type="button" aria-pressed="false">
+          <span class="control-icon voice-mute-icon" aria-hidden="true">◖</span><span class="control-label">Voice mute</span>
+        </button>
+        <button id="captions-call" class="round-control" type="button" aria-pressed="false">
+          <span class="control-icon caption-icon" aria-hidden="true">CC</span><span>Captions</span>
+        </button>
+        <button id="end-call" class="round-control end-control" type="button">
+          <span class="control-icon" aria-hidden="true">×</span><span>End</span>
+        </button>
+      </nav>
+
+    </div>
+
+    <button id="restore-audio" class="restore-audio" type="button" hidden>Tap to restore audio</button>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
